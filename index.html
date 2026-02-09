@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Japan Economic Analysis | PM Takaichi</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #2F2F2F;
+            --bg-card: #3A3A3A;
+            --bg-hover: #444444;
+            --text: #E8E8E8;
+            --text-dim: #B8B8B8;
+            --text-muted: #888888;
+            --red: #E57373;
+            --green: #81C784;
+            --blue: #64B5F6;
+            --yellow: #FFD54F;
+            --orange: #FFB74D;
+            --purple: #BA68C8;
+            --border: #4F4F4F;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'IBM Plex Sans', sans-serif;
+            line-height: 1.4;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .header .sub {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        /* ELECTION PARLIAMENT SEATS */
+        .parliament {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            margin-top: 10px;
+        }
+
+        .seat {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .seat.ldp { background: #E57373; }
+        .seat.other { background: #555; }
+
+        .parliament-label {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        .big-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            margin: 10px 0;
+        }
+
+        /* DEBT TRAJECTORY CHART */
+        .debt-chart {
+            position: relative;
+            height: 160px;
+            margin-top: 15px;
+        }
+
+        .debt-axis {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .debt-line-container {
+            position: absolute;
+            left: 35px;
+            right: 0;
+            top: 0;
+            bottom: 20px;
+        }
+
+        .debt-line {
+            position: relative;
+            height: 100%;
+        }
+
+        .debt-line svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .debt-x-axis {
+            position: absolute;
+            bottom: 0;
+            left: 35px;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* COMPLEXITY BUBBLE CHART */
+        .complexity-chart {
+            position: relative;
+            height: 280px;
+            margin-top: 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .complexity-axes {
+            position: absolute;
+            inset: 0;
+        }
+
+        .complexity-axes::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: var(--border);
+        }
+
+        .complexity-axes::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .axis-label {
+            position: absolute;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .axis-label.x-left { bottom: 5px; left: 5px; }
+        .axis-label.x-right { bottom: 5px; right: 5px; }
+        .axis-label.y-top { top: 5px; left: 5px; }
+        .axis-label.y-bottom { bottom: 5px; left: 5px; writing-mode: vertical-rl; }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: rgba(0,0,0,0.8);
+            transition: transform 0.2s;
+        }
+
+        .bubble:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        .target-arrow {
+            position: absolute;
+            color: var(--yellow);
+            font-size: 3rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* JGB HOLDERS PIE */
+        .jgb-pie {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .pie-segment {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .pie-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 10px;
+        }
+
+        /* EXPORT BARS */
+        .export-bars {
+            margin-top: 15px;
+        }
+
+        .export-bar {
+            margin-bottom: 12px;
+        }
+
+        .export-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+        }
+
+        .export-bar-track {
+            height: 24px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .export-bar-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: width 0.8s ease;
+        }
+
+        /* STRATEGY ARROWS */
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 15px;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .strategy-box {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 0.85rem;
+        }
+
+        .strategy-box.from {
+            border-left: 3px solid var(--red);
+        }
+
+        .strategy-box.to {
+            border-left: 3px solid var(--green);
+        }
+
+        .strategy-arrow {
+            font-size: 2rem;
+            color: var(--yellow);
+        }
+
+        /* WATCHPOINTS */
+        .watchpoints {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .watchpoint {
+            background: rgba(255, 183, 77, 0.1);
+            border-left: 2px solid var(--orange);
+            padding: 10px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+        }
+
+        /* METRIC CARDS */
+        .metric {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        .badge.red { background: rgba(229, 115, 115, 0.2); color: var(--red); }
+        .badge.green { background: rgba(129, 199, 132, 0.2); color: var(--green); }
+
+        .split-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .split-section {
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .split-section.negative {
+            background: rgba(229, 115, 115, 0.1);
+            border: 1px solid rgba(229, 115, 115, 0.3);
+        }
+
+        .split-section.positive {
+            background: rgba(129, 199, 132, 0.1);
+            border: 1px solid rgba(129, 199, 132, 0.3);
+        }
+
+        .split-section h3 {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .split-section p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            line-height: 1.4;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            animation: slideIn 0.5s ease backwards;
+        }
+
+        .grid .card:nth-child(1) { animation-delay: 0.1s; }
+        .grid .card:nth-child(2) { animation-delay: 0.2s; }
+        .grid .card:nth-child(3) { animation-delay: 0.3s; }
+        .grid .card:nth-child(4) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>JAPAN ECONOMIC DASHBOARD</h1>
+            <div class="sub">PM Takaichi Supermajority | Feb 8, 2026</div>
+        </div>
+
+        <!-- TOP METRICS -->
+        <div class="grid">
+            <!-- ELECTION RESULT -->
+            <div class="card">
+                <div class="card-title">Historic Election Victory</div>
+                <div class="big-number">316<span style="font-size: 1.5rem; color: var(--text-dim);">/465</span></div>
+                <div class="parliament" id="parliament"></div>
+                <div class="parliament-label">LDP (red) secures 68% supermajority — largest in 71-year history</div>
+            </div>
+
+            <!-- DEBT TRAJECTORY -->
+            <div class="card">
+                <div class="card-title">Debt-to-GDP Trajectory</div>
+                <div class="debt-chart">
+                    <div class="debt-axis">
+                        <div>250%</div>
+                        <div>200%</div>
+                        <div>150%</div>
+                        <div>100%</div>
+                        <div>50%</div>
+                    </div>
+                    <div class="debt-line-container">
+                        <div class="debt-line">
+                            <svg viewBox="0 0 400 140" preserveAspectRatio="none">
+                                <path d="M 0,110 L 50,105 L 100,100 L 150,80 L 200,65 L 250,55 L 300,50 L 350,48 L 400,60" 
+                                      fill="none" 
+                                      stroke="#64B5F6" 
+                                      stroke-width="3"/>
+                                <circle cx="400" cy="60" r="5" fill="#E57373"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="debt-x-axis">
+                        <div>1980</div>
+                        <div>1995</div>
+                        <div>2010</div>
+                        <div>2026</div>
+                    </div>
+                </div>
+                <div class="metric-label" style="margin-top: 10px;">Current: 226-237% (IMF) — highest among G7</div>
+            </div>
+
+            <!-- BOJ HOLDINGS -->
+            <div class="card">
+                <div class="card-title">Bank of Japan JGB Holdings</div>
+                <div class="jgb-pie">
+                    <svg viewBox="0 0 200 200">
+                        <!-- BoJ: 44% -->
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="#81C784" stroke-width="40" 
+                                stroke-dasharray="220 500" transform="rotate(-90 100 100)"/>
+                        <!-- Banks: 16% -->
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="#FFD54F" stroke-width="40" 
+                                stroke-dasharray="80 500" stroke-dashoffset="-220" transform="rotate(-90 100 100)"/>
+                        <!-- Insurance: 14.5% -->
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="#64B5F6" stroke-width="40" 
+                                stroke-dasharray="73 500" stroke-dashoffset="-300" transform="rotate(-90 100 100)"/>
+                        <!-- Foreigners: 12% -->
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="#BA68C8" stroke-width="40" 
+                                stroke-dasharray="60 500" stroke-dashoffset="-373" transform="rotate(-90 100 100)"/>
+                        <!-- Others -->
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="#666" stroke-width="40" 
+                                stroke-dasharray="67 500" stroke-dashoffset="-433" transform="rotate(-90 100 100)"/>
+                        <text x="100" y="100" text-anchor="middle" dominant-baseline="middle" 
+                              font-size="32" font-weight="700" fill="#E8E8E8" font-family="JetBrains Mono">44%</text>
+                    </svg>
+                </div>
+                <div style="font-size: 0.75rem; text-align: center; color: var(--text-dim);">
+                    <div>🟢 BoJ 44% (tapering) | 🟡 Banks 16% | 🔵 Insurance 14.5%</div>
+                    <div>🟣 Foreigners 12% | Others 13.5%</div>
+                </div>
+            </div>
+
+            <!-- KEY METRICS -->
+            <div class="card">
+                <div class="card-title">Market Response</div>
+                <div class="metric">
+                    <div class="metric-value" style="color: var(--green);">+4.5%<span class="badge green">SURGE</span></div>
+                    <div class="metric-label">Nikkei (day-after), topped 57K</div>
+                </div>
+                <div class="metric" style="margin-top: 20px;">
+                    <div class="metric-value" style="color: var(--yellow);">2.29%</div>
+                    <div class="metric-label">10-year JGB yield (vs 4%+ US)</div>
+                </div>
+                <div class="metric" style="margin-top: 20px;">
+                    <div class="metric-value" style="color: var(--red);">+10%<span class="badge red">30 YRS</span></div>
+                    <div class="metric-label">Nominal wage growth 1991-2020</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MARKET DIVERGENCE -->
+        <div class="card">
+            <div class="card-title">Market Divergence: The Core Tension</div>
+            <div class="split-card">
+                <div class="split-section negative">
+                    <h3>⚠ Bond Market Panic</h3>
+                    <p>Debt at 226-237%. Tax cuts + no funding detail = accelerating spiral. BoJ tapering removes buyer support while debt grows.</p>
+                </div>
+                <div class="split-section positive">
+                    <h3>📈 Equity Optimism</h3>
+                    <p>Stimulus + state AI/semiconductor investments = earnings boost. Supermajority = fast execution, no gridlock.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXPORT COMPOSITION -->
+        <div class="grid">
+            <div class="card">
+                <div class="card-title">2023 Export Breakdown</div>
+                <div class="export-bars">
+                    <div class="export-bar">
+                        <div class="export-bar-label">
+                            <span>Cars & Parts</span>
+                            <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600;">$138.6B</span>
+                        </div>
+                        <div class="export-bar-track">
+                            <div class="export-bar-fill" style="width: 90%; background: linear-gradient(90deg, #BA68C8, #9C27B0);">
+                                Auto dominant
+                            </div>
+                        </div>
+                    </div>
+                    <div class="export-bar">
+                        <div class="export-bar-label">
+                            <span>Business Services</span>
+                            <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600;">$123B</span>
+                        </div>
+                        <div class="export-bar-track">
+                            <div class="export-bar-fill" style="width: 80%; background: linear-gradient(90deg, #64B5F6, #1976D2);">
+                                Services
+                            </div>
+                        </div>
+                    </div>
+                    <div class="export-bar">
+                        <div class="export-bar-label">
+                            <span>Machines</span>
+                            <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600;">$33B</span>
+                        </div>
+                        <div class="export-bar-track">
+                            <div class="export-bar-fill" style="width: 35%; background: linear-gradient(90deg, #4FC3F7, #0288D1);">
+                                
+                            </div>
+                        </div>
+                    </div>
+                    <div class="export-bar">
+                        <div class="export-bar-label">
+                            <span>Electronics (ICs)</span>
+                            <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600;">$30.8B</span>
+                        </div>
+                        <div class="export-bar-track">
+                            <div class="export-bar-fill" style="width: 32%; background: linear-gradient(90deg, #4DD0E1, #00ACC1);">
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STRATEGY SHIFT -->
+            <div class="card">
+                <div class="card-title">Strategic Pivot: Beyond Automotive</div>
+                <div class="strategy-grid">
+                    <div class="strategy-box from">
+                        <div style="font-weight: 600; margin-bottom: 4px;">Current Focus</div>
+                        <div style="font-size: 0.8rem; color: var(--text-dim);">Automotive 15-20% of exports</div>
+                    </div>
+                    <div class="strategy-arrow">→</div>
+                    <div class="strategy-box to">
+                        <div style="font-weight: 600; margin-bottom: 4px;">Target Sectors</div>
+                        <div style="font-size: 0.8rem; color: var(--text-dim);">Semiconductors • AI/Robotics • Batteries • Advanced Materials • Defense</div>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; font-size: 0.8rem; color: var(--text-dim);">
+                    Leverage auto/electronics dominance for spillovers into high-complexity sectors
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPLEXITY ANALYSIS -->
+        <div class="card">
+            <div class="card-title">Economic Complexity Framework: Growth Opportunities ($103B Potential)</div>
+            <div class="complexity-chart">
+                <div class="complexity-axes"></div>
+                <div class="axis-label x-left">More Nearby</div>
+                <div class="axis-label x-right">Less Nearby</div>
+                <div class="axis-label" style="top: 5px; right: 5px;">Higher Complexity</div>
+                <div class="axis-label" style="bottom: 5px; right: 5px;">Lower Complexity</div>
+                
+                <!-- Target zone indicator -->
+                <div class="target-arrow" style="left: 15%; top: 15%;">↖</div>
+                <div style="position: absolute; left: 10%; top: 8%; font-size: 0.7rem; color: var(--yellow); font-weight: 600;">TARGET ZONE</div>
+                
+                <!-- Bubbles representing different sectors -->
+                <div class="bubble" style="left: 20%; top: 25%; width: 50px; height: 50px; background: rgba(100, 181, 246, 0.7);" title="Machinery">MACH</div>
+                <div class="bubble" style="left: 28%; top: 32%; width: 55px; height: 55px; background: rgba(100, 181, 246, 0.7);" title="Electronics">ELEC</div>
+                <div class="bubble" style="left: 35%; top: 28%; width: 45px; height: 45px; background: rgba(186, 104, 200, 0.7);" title="Chemicals">CHEM</div>
+                <div class="bubble" style="left: 42%; top: 35%; width: 48px; height: 48px; background: rgba(186, 104, 200, 0.7);" title="Vehicles">VEHI</div>
+                
+                <!-- Lower complexity, nearby -->
+                <div class="bubble" style="left: 22%; top: 65%; width: 35px; height: 35px; background: rgba(255, 213, 79, 0.5);" title="Textiles">TEXT</div>
+                <div class="bubble" style="left: 30%; top: 58%; width: 38px; height: 38px; background: rgba(255, 213, 79, 0.5);" title="Stone">STON</div>
+                
+                <!-- Lower complexity, distant -->
+                <div class="bubble" style="left: 70%; top: 70%; width: 80px; height: 80px; background: rgba(158, 158, 158, 0.4);" title="Agriculture">AGRI</div>
+                <div class="bubble" style="left: 78%; top: 58%; width: 70px; height: 70px; background: rgba(158, 158, 158, 0.4);" title="Minerals">MIN</div>
+                
+                <!-- Higher complexity, distant -->
+                <div class="bubble" style="left: 75%; top: 20%; width: 40px; height: 40px; background: rgba(255, 183, 77, 0.6);" title="Other">OTH</div>
+            </div>
+            <div style="margin-top: 12px; font-size: 0.8rem; color: var(--text-dim); line-height: 1.5;">
+                <strong style="color: var(--text);">Strategy:</strong> Move to top-left (nearby + high complexity). Prioritize machinery/electronics/chemicals refinements with high PCI + RCA. Avoid distant/low-gain sectors (agriculture, basic minerals).
+            </div>
+        </div>
+
+        <!-- BOTTOM SECTION -->
+        <div class="grid">
+            <div class="card">
+                <div class="card-title">Timeline Reality Check</div>
+                <div style="font-size: 0.85rem; line-height: 1.6;">
+                    <div style="margin-bottom: 10px;">
+                        <strong style="color: var(--green);">Short-term (1-3yr):</strong> Stimulus could boost earnings IF funded properly. Risk: no funding detail yet.
+                    </div>
+                    <div>
+                        <strong style="color: var(--blue);">Long-term (5-10yr):</strong> Complexity gains powerful but lag years. Effects may not appear until 2030+.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">The Funding Gap</div>
+                <div style="font-size: 0.85rem; color: var(--text-dim); line-height: 1.6;">
+                    <strong style="color: var(--red);">The Problem:</strong> How to stimulate without borrowing?<br><br>
+                    <strong style="color: var(--yellow);">Takaichi's Claim:</strong> "Non-tax revenues" + subsidy cuts<br><br>
+                    <strong style="color: var(--text);">Reality:</strong> No roadmap provided. Markets watching closely.
+                </div>
+            </div>
+        </div>
+
+        <!-- WATCHPOINTS -->
+        <div class="card">
+            <div class="card-title">Critical Watchpoints for 2026</div>
+            <div class="watchpoints">
+                <div class="watchpoint"><strong>1.</strong> Funding roadmap details</div>
+                <div class="watchpoint"><strong>2.</strong> JGB yield movements</div>
+                <div class="watchpoint"><strong>3.</strong> Yen stability vs USD/EUR</div>
+                <div class="watchpoint"><strong>4.</strong> BoJ tapering pace</div>
+                <div class="watchpoint"><strong>5.</strong> Strategic investment speed</div>
+                <div class="watchpoint"><strong>6.</strong> Q1-Q2 corporate earnings</div>
+                <div class="watchpoint"><strong>7.</strong> Spring wage negotiations</div>
+                <div class="watchpoint"><strong>8.</strong> Debt-to-GDP revisions</div>
+            </div>
+        </div>
+
+        <!-- BOTTOM LINE -->
+        <div class="card" style="background: linear-gradient(135deg, rgba(100, 181, 246, 0.1), rgba(129, 199, 132, 0.1));">
+            <div class="card-title">Bottom Line</div>
+            <div style="font-size: 0.95rem; line-height: 1.7; color: var(--text);">
+                <strong>Market Bet:</strong> Supermajority enables fast execution before fiscal crisis hits. Bond investors fear debt spiral; equity investors price growth.<br><br>
+                <strong>The Question:</strong> Can short-term stimulus work without derailing fiscal sustainability before long-term complexity gains (5-10yr lag) materialize?<br><br>
+                <em style="color: var(--yellow);">→ One of 2026's most watched macro stories.</em>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate parliament seats
+        const parliament = document.getElementById('parliament');
+        const totalSeats = 465;
+        const ldpSeats = 316;
+        
+        for (let i = 0; i < totalSeats; i++) {
+            const seat = document.createElement('div');
+            seat.className = i < ldpSeats ? 'seat ldp' : 'seat other';
+            parliament.appendChild(seat);
+        }
+
+        // Animate export bars
+        window.addEventListener('load', () => {
+            const bars = document.querySelectorAll('.export-bar-fill');
+            bars.forEach((bar, i) => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 300 + (i * 150));
+            });
+        });
+    </script>
+</body>
+</html>
